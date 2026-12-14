@@ -1,88 +1,446 @@
-<div class="lesson" id="lesson${i}">
-  <div class="lesson-time">${l[0]}</div>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10072c">
+<title>Dark Glass School 🎄</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ padding:20px 12px;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 80% 10%,#5725a0 0,transparent 35%),
+ radial-gradient(ellipse at 10% 90%,#25206e 0,transparent 40%),
+ linear-gradient(145deg,#08051c,#160b38 55%,#09051c);
+ overflow-x:hidden;
+}
+.snow{
+ position:fixed;inset:0;pointer-events:none;
+ z-index:5;overflow:hidden;
+}
+.flake{
+ position:absolute;top:-20px;color:white;
+ opacity:.7;animation:fall linear infinite;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg)}
+}
+.container{max-width:760px;margin:auto}
+.header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:15px;
+}
+.clock{font-size:38px;font-weight:800;letter-spacing:2px}
+.date{font-size:14px;color:#c8baff;margin-top:4px}
+.gear{
+ border:1px solid #8862ff;background:#38216d;
+ color:white;border-radius:16px;padding:12px;
+ font-size:23px;cursor:pointer;
+}
+.card{
+ background:linear-gradient(135deg,
+ rgba(67,40,130,.65),rgba(17,12,52,.85));
+ border:1px solid rgba(183,145,255,.65);
+ border-radius:22px;padding:15px;
+ box-shadow:0 0 22px #813cff30,inset 0 0 20px #9d6aff12;
+ backdrop-filter:blur(15px);
+ margin-bottom:13px;
+}
+.card-title{
+ font-size:17px;font-weight:bold;
+ margin-bottom:13px;
+ display:flex;align-items:center;gap:8px;
+}
+.top-grid{
+ display:grid;grid-template-columns:1.15fr .85fr;
+ gap:12px;
+}
+.lesson{
+ display:grid;
+ grid-template-columns:27px 1fr auto;
+ align-items:center;gap:8px;
+ background:#ffffff0b;
+ border:1px solid #ffffff12;
+ border-radius:12px;padding:9px 8px;
+ margin-bottom:7px;font-size:12px;
+}
+.lesson.current{
+ border-color:#bc8cff;
+ background:#813cff35;
+ box-shadow:0 0 12px #9b55ff40;
+}
+.number{
+ background:#7c3cff;border-radius:50%;
+ width:25px;height:25px;display:grid;
+ place-items:center;font-weight:bold;
+}
+.lesson-name{font-weight:bold}
+.lesson-time{color:#d8ccff;white-space:nowrap}
+.small-btn{
+ border:0;background:#ffffff16;color:white;
+ border-radius:8px;padding:5px 7px;
+ cursor:pointer;
+}
+.actions{
+ display:flex;gap:7px;margin-top:10px;
+}
+.btn{
+ flex:1;border:1px solid #a477ff;
+ border-radius:12px;padding:10px 6px;
+ background:linear-gradient(110deg,#6729d9,#40208e);
+ color:white;font-weight:bold;cursor:pointer;
+}
+.btn.secondary{background:#ffffff12}
+.days{
+ display:flex;gap:5px;margin-bottom:12px;
+}
+.day{
+ flex:1;padding:9px 2px;border-radius:10px;
+ background:#ffffff0c;color:#d9ceff;
+ border:1px solid #ffffff20;
+ cursor:pointer;font-weight:bold;
+}
+.day.active{
+ background:#773aff;border-color:#c49aff;
+ color:white;box-shadow:0 0 12px #873cff80;
+}
+.count-number{
+ font-size:27px;font-weight:bold;
+ text-align:center;color:#fff;
+ text-shadow:0 0 12px #a88aff;
+ margin:8px 0;
+}
+.count-label{text-align:center;color:#d5c7ff;font-size:12px}
+.timer{
+ font-size:30px;font-weight:bold;
+ text-align:center;color:#fff;
+ text-shadow:0 0 14px #9b76ff;
+ margin:8px 0;
+ font-variant-numeric:tabular-nums;
+}
+.timer-sub{text-align:center;color:#d4c6ff;font-size:12px}
+.progress{
+ height:7px;background:#ffffff20;
+ border-radius:10px;overflow:hidden;margin-top:10px;
+}
+.progress div{
+ height:100%;width:40%;
+ background:linear-gradient(90deg,#8b35ff,#d4a0ff);
+ border-radius:10px;
+}
+.timer-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.bottom-decoration{
+ text-align:center;font-size:25px;
+ margin:14px 0 4px;letter-spacing:8px;
+}
+.footer{text-align:center;color:#a99acb;font-size:11px}
+.modal{
+ display:none;position:fixed;inset:0;
+ z-index:10;background:#050313dc;
+ align-items:center;justify-content:center;padding:15px;
+}
+.modal.show{display:flex}
+.modal-box{
+ width:100%;max-width:370px;
+ background:#1b1040;border:1px solid #a67aff;
+ border-radius:20px;padding:20px;
+}
+.modal-box h3{margin-top:0}
+input,select{
+ display:block;width:100%;padding:12px;
+ margin:9px 0;border-radius:10px;
+ border:1px solid #7655b9;
+ background:#100a2b;color:white;font-size:15px;
+}
+input::placeholder{color:#a99bc8}
+@media(max-width:440px){
+ body{padding:14px 9px}
+ .clock{font-size:34px}
+ .top-grid{grid-template-columns:1fr}
+ .lesson{font-size:12px}
+ .timer{font-size:27px}
+ .card{padding:13px}
+}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div class="container">
+
+ <header class="header">
+  <div>
+   <div class="clock" id="clock">00:00:00</div>
+   <div class="date" id="date"></div>
+  </div>
+  <button class="gear" onclick="openSettings()">⚙️</button>
+ </header>
+
+ <div class="top-grid">
+
+  <section class="card">
+   <div class="card-title">📚 Сегодня</div>
+   <div class="days" id="days"></div>
+   <div id="lessons"></div>
+   <div class="actions">
+    <button class="btn" onclick="openAdd()">＋ Урок</button>
+    <button class="btn secondary" onclick="resetDay()">Сброс</button>
+   </div>
+   <div class="actions">
+    <button class="btn secondary" onclick="showAll()">Все уроки</button>
+   </div>
+  </section>
+
+  <div>
+   <section class="card">
+    <div class="card-title">🎄 До Нового года</div>
+    <div class="count-number" id="newyearDays">0 дней</div>
+    <div class="timer" id="newyearTimer">00:00:00</div>
+    <div class="bottom-decoration">🎁 ⛄ 🎄</div>
+   </section>
+
+   <section class="card">
+    <div class="card-title">🔔 Следующий урок</div>
+    <div class="timer" id="nextTimer">00:00:00</div>
+    <div class="timer-sub" id="nextName">Загрузка...</div>
+    <div class="progress"><div id="nextProgress"></div></div>
+   </section>
+
+   <section class="card">
+    <div class="card-title">⏳ До конца урока</div>
+    <div class="timer" id="endTimer">00:00:00</div>
+    <div class="timer-sub" id="currentName">Сейчас свободное время</div>
+    <div class="progress"><div id="endProgress"></div></div>
+   </section>
+  </div>
+
+ </div>
+
+ <div class="bottom-decoration">❄️ 🎁 🎄 ⛄ 🎁 ❄️</div>
+ <div class="footer">Dark Glass School · Christmas Edition</div>
+
+</div>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <h3 id="modalTitle">🎄 Добавить урок</h3>
+  <input id="subject" placeholder="Название предмета">
+  <input id="start" type="time" value="08:30">
+  <input id="room" placeholder="Кабинет (необязательно)">
+  <input id="duration" type="number" min="1" max="180" value="45" placeholder="Длительность в минутах">
+  <select id="daySelect"></select>
+  <div class="actions">
+   <button class="btn" onclick="saveLesson()">Сохранить</button>
+   <button class="btn secondary" onclick="closeModal()">Отмена</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const names=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const fullNames=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+
+const original=[
+ [['08:30','Математика','204',45],['09:25','Физика','105',45],['10:25','Русский язык','202',45],['11:20','История','108',45]],
+ [['08:30','Английский язык','205',45],['09:25','Биология','106',45]],
+ [['08:30','Математика','204',45],['09:25','География','107',45]],
+ [['08:30','Информатика','301',45],['09:25','Литература','203',45]],
+ [['08:30','Химия','109',45],['09:25','Физкультура','Зал',45]],
+ [],
+ []
+];
+
+let schedule=loadSchedule();
+let selected=(new Date().getDay()+6)%7;
+let editIndex=-1;
+
+function loadSchedule(){
+ try{
+  let saved=localStorage.getItem('christmasSchedule');
+  return saved?JSON.parse(saved):JSON.parse(JSON.stringify(original));
+ }catch(e){return JSON.parse(JSON.stringify(original))}
+}
+function save(){
+ localStorage.setItem('christmasSchedule',JSON.stringify(schedule));
+}
+function renderDays(){
+ document.getElementById('days').innerHTML=names.map((n,i)=>
+ `<button class="day ${i===selected?'active':''}" onclick="selectDay(${i})">${n}</button>`
+ ).join('');
+}
+function selectDay(i){
+ selected=i;render();
+}
+function render(){
+ renderDays();
+ let lessons=schedule[selected]||[];
+ document.getElementById('lessons').innerHTML=lessons.length?
+ lessons.map((l,i)=>`
+ <div class="lesson" id="lesson${i}">
+  <div class="number">${i+1}</div>
   <div>
    <div class="lesson-name">${escapeText(l[1])}</div>
-   <div class="lesson-room">${escapeText(l[2]||'')}</div>
+   <div class="lesson-time">${escapeText(l[2]||'Кабинет не указан')}</div>
   </div>
-  <div class="dot"></div>
- </div>`).join('');
- }
+  <div>
+   <div class="lesson-time">${l[0]}</div>
+   <button class="small-btn" onclick="editLesson(${i})">✏️</button>
+   <button class="small-btn" onclick="deleteLesson(${i})">×</button>
+  </div>
+ </div>`).join(''):
+ '<div class="timer-sub">Сегодня уроков нет ✨</div>';
  update();
 }
-
 function escapeText(s){
  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
-function addLesson(){
- let time=prompt('Время начала урока (например 12:20):');
- if(!time||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return alert('Неверный формат времени!');
- let subject=prompt('Название урока:');
- if(!subject)return;
- let room=prompt('Кабинет (необязательно):')||'';
- schedule[selected].push([time,subject,room]);
- schedule[selected].sort((a,b)=>a[0].localeCompare(b[0]));
- save();render();
+function openAdd(){
+ editIndex=-1;
+ document.getElementById('modalTitle').textContent='🎄 Добавить урок';
+ document.getElementById('subject').value='';
+ document.getElementById('start').value='08:30';
+ document.getElementById('room').value='';
+ document.getElementById('duration').value=45;
+ document.getElementById('daySelect').innerHTML=fullNames.map((n,i)=>`<option value="${i}" ${i===selected?'selected':''}>${n}</option>`).join('');
+ document.getElementById('modal').classList.add('show');
 }
-
-function resetSchedule(){
- if(!confirm('Вернуть первоначальное расписание?'))return;
- schedule=JSON.parse(JSON.stringify(original));
- save();render();
+function editLesson(i){
+ editIndex=i;
+ let l=schedule[selected][i];
+ openAdd();
+ editIndex=i;
+ document.getElementById('modalTitle').textContent='✏️ Изменить урок';
+ document.getElementById('subject').value=l[1];
+ document.getElementById('start').value=l[0];
+ document.getElementById('room').value=l[2]||'';
+ document.getElementById('duration').value=l[3]||45;
 }
-
-function update(){
- const now=new Date();
- const weekday=(now.getDay()+6)%7;
- const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
- document.getElementById('clock').textContent=
- now.toLocaleTimeString('ru-RU');
- document.getElementById('date').textContent=
- now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-
- let lessons=schedule[weekday]||[];
- let current=null,next=null;
- for(let i=0;i<lessons.length;i++){
-  let start=toMinutes(lessons[i][0]);
-  let end=start+45;
-  if(mins>=start&&mins<end)current={lesson:lessons[i],end};
-  if(mins<start&&!next)next={lesson:lessons[i],start};
- }
- let label=document.getElementById('timerLabel');
- let timer=document.getElementById('timer');
- let status=document.getElementById('status');
-
- if(current){
-  label.textContent='До конца урока';
-  timer.textContent=format(current.end-mins);
-  status.textContent='Сейчас: '+current.lesson[1];
- }else if(next){
-  label.textContent='До следующего звонка';
-  timer.textContent=format(next.start-mins);
-  status.textContent='Следующий урок: '+next.lesson[1];
+function closeModal(){
+ document.getElementById('modal').classList.remove('show');
+}
+function saveLesson(){
+ let subject=document.getElementById('subject').value.trim();
+ let time=document.getElementById('start').value;
+ let room=document.getElementById('room').value.trim();
+ let duration=Number(document.getElementById('duration').value)||45;
+ let day=Number(document.getElementById('daySelect').value);
+ if(!subject||!time)return alert('Укажи название и время урока!');
+ if(duration<1||duration>180)return alert('Неверная длительность!');
+ let lesson=[time,subject,room,duration];
+ if(editIndex>=0&&day===selected){
+  schedule[day][editIndex]=lesson;
  }else{
-  label.textContent='Уроки на сегодня закончились';
-  timer.textContent='00:00:00';
-  status.textContent='Время отдыхать! ✨';
+  schedule[day].push(lesson);
  }
- if(selected===weekday){
-  lessons.forEach((l,i)=>{
-   let start=toMinutes(l[0]);
-   let el=document.getElementById('lesson'+i);
-   if(el)el.classList.toggle('current',mins>=start&&mins<start+45);
-  });
- }
+ schedule[day].sort((a,b)=>a[0].localeCompare(b[0]));
+ selected=day;
+ save();closeModal();render();
 }
-
+function deleteLesson(i){
+ if(!confirm('Удалить этот урок?'))return;
+ schedule[selected].splice(i,1);
+ save();render();
+}
+function resetDay(){
+ if(!confirm('Вернуть стандартное расписание на этот день?'))return;
+ schedule[selected]=JSON.parse(JSON.stringify(original[selected]));
+ save();render();
+}
+function showAll(){
+ let lessons=schedule[selected];
+ if(!lessons.length)return alert('На этот день уроков нет.');
+ alert(fullNames[selected]+':\n\n'+lessons.map((l,i)=>
+ (i+1)+'. '+l[1]+' — '+l[0]
+ ).join('\n'));
+}
+function openSettings(){
+ alert('Dark Glass School 🎄\n\nИзменяй расписание кнопками ✏️ и ＋.\nИзменения сохраняются автоматически.');
+}
 function toMinutes(t){
  let [h,m]=t.split(':').map(Number);
  return h*60+m;
 }
-function format(n){
- n=Math.max(0,Math.floor(n*60));
- let h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;
+function format(seconds){
+ seconds=Math.max(0,Math.floor(seconds));
+ let h=Math.floor(seconds/3600);
+ let m=Math.floor(seconds%3600/60);
+ let s=seconds%60;
  return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
 }
+function update(){
+ const now=new Date();
+ const weekday=(now.getDay()+6)%7;
+ const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+ document.getElementById('clock').textContent=now.toLocaleTimeString('ru-RU');
+ document.getElementById('date').textContent=now.toLocaleDateString('ru-RU',{
+  weekday:'long',day:'numeric',month:'long'
+ });
+
+ let ny=new Date(now.getFullYear(),11,31,23,59,59);
+ if(now>ny)ny=new Date(now.getFullYear()+1,11,31,23,59,59);
+ let diff=Math.max(0,Math.floor((ny-now)/1000));
+ document.getElementById('newyearDays').textContent=Math.floor(diff/86400)+' дней';
+ document.getElementById('newyearTimer').textContent=format(diff%86400);
+
+ let lessons=schedule[weekday]||[];
+ let current=null,next=null;
+ for(let l of lessons){
+  let start=toMinutes(l[0]);
+  let end=start+(Number(l[3])||45);
+  if(mins>=start&&mins<end)current={lesson:l,start,end};
+  if(mins<start&&!next)next={lesson:l,start};
+ }
+ if(current){
+  let left=(current.end-mins)*60;
+  document.getElementById('endTimer').textContent=format(left);
+  document.getElementById('currentName').textContent='Сейчас: '+current.lesson[1];
+  document.getElementById('endProgress').style.width=
+   Math.max(0,Math.min(100,(mins-current.start)/(current.end-current.start)*100))+'%';
+ }else{
+  document.getElementById('endTimer').textContent='00:00:00';
+  document.getElementById('currentName').textContent='Сейчас свободное время';
+  document.getElementById('endProgress').style.width='0%';
+ }
+ if(next){
+  document.getElementById('nextTimer').textContent=format((next.start-mins)*60);
+  document.getElementById('nextName').textContent=next.lesson[1]+' · '+next.lesson[0];
+  document.getElementById('nextProgress').style.width='0%';
+ }else{
+  document.getElementById('nextTimer').textContent='00:00:00';
+  document.getElementById('nextName').textContent='Следующих уроков сегодня нет ✨';
+  document.getElementById('nextProgress').style.width='0%';
+ }
+ if(selected===weekday){
+  lessons.forEach((l,i)=>{
+   let start=toMinutes(l[0]);
+   let end=start+(Number(l[3])||45);
+   let el=document.getElementById('lesson'+i);
+   if(el)el.classList.toggle('current',mins>=start&&mins<end);
+  });
+ }
+}
+function makeSnow(){
+ let box=document.getElementById('snow');
+ for(let i=0;i<35;i++){
+  let f=document.createElement('span');
+  f.className='flake';f.textContent='❄';
+  f.style.left=Math.random()*100+'%';
+  f.style.fontSize=(8+Math.random()*12)+'px';
+  f.style.animationDuration=(7+Math.random()*12)+'s';
+  f.style.animationDelay=(-Math.random()*15)+'s';
+  box.appendChild(f);
+ }
+}
+makeSnow();
 render();
 setInterval(update,1000);
 </script>
